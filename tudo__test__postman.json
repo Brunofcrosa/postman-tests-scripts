@@ -1,0 +1,2306 @@
+{
+	"info": {
+		"_postman_id": "84c988e0-a94f-4d37-8898-90b5034c5f9d",
+		"name": "DEPTO ENSINO - CRUD COMPLETO & AJUSTES DOCENTE",
+		"description": "Coleção de testes para todos os módulos da API, incluindo o fluxo de autenticação e verificação das implementações Docente/DocenteSubArea.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. AUTENTICAÇÃO E SETUP",
+			"item": [
+				{
+					"name": "1.1. GET Auth Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 200: Autenticação bem-sucedida\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set(\"access_token\", jsonData.access_token);",
+									"pm.expect(pm.collectionVariables.get(\"access_token\")).to.not.be.empty;"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "client_id",
+									"value": "{{auth_client_id}}"
+								},
+								{
+									"key": "grant_type",
+									"value": "password"
+								},
+								{
+									"key": "username",
+									"value": "{{auth_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{auth_pass}}"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{auth_url}}/realms/{{auth_realm}}/protocol/openid-connect/token",
+							"host": [
+								"{{auth_url}}"
+							],
+							"path": [
+								"realms",
+								"{{auth_realm}}",
+								"protocol",
+								"openid-connect",
+								"token"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. SETUP - CRIAÇÃO DE PRÉ-REQUISITOS",
+			"item": [
+				{
+					"name": "2.1. [SETUP] Departamento",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nome\": \"Departamento Teste D{{$randomInt}}\",\n  \"sigla\": \"DT{{$randomInt}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_api_url}}/departamentos",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"departamentos"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"departamento_id\", jsonData.id);",
+									"pm.environment.set(\"departamento_sigla\", jsonData.sigla);",
+									"pm.environment.set(\"departamento_nome\", jsonData.nome);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "2.2. [SETUP] Área de Conhecimento",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"Area Teste A{{$randomInt}}\",\n    \"sigla\": \"AT{{$randomInt}}\",\n    \"cargaHorariaTotal\": 100\n}"
+						},
+						"url": {
+							"raw": "{{base_api_url}}/areas-conhecimento",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"areas-conhecimento"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"area_id\", jsonData.id);",
+									"pm.environment.set(\"area_nome\", jsonData.nome);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "2.3. [SETUP] Subárea de Conhecimento",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nome\": \"SubArea Teste SA{{$randomInt}}\",\n  \"sigla\": \"SA{{$randomInt}}\",\n  \"cargaHorariaTotal\": 10,\n  \"area\": {\n    \"id\": {{area_id}}\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_api_url}}/subareas-conhecimento",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"subareas-conhecimento"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"subarea_id\", jsonData.id);",
+									"pm.environment.set(\"subarea_nome\", jsonData.nome);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "2.4. [SETUP] Curso",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"Curso Teste C{{$randomInt}}\",\n    \"sigla\": \"CT{{$randomInt}}\",\n    \"anoCurriculo\": 2024,\n    \"cargaHorariaTotal\": 3000,\n    \"nivel\": \"Graduação\"\n}"
+						},
+						"url": {
+							"raw": "{{base_api_url}}/cursos",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"cursos"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"curso_id\", jsonData.id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "2.5. [SETUP] Disciplina",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"Disciplina Teste D{{$randomInt}}\",\n    \"codigoDisciplina\": \"DIS{{$randomInt}}\",\n    \"cargaHoraria\": 60,\n    \"tipoDisciplina\": \"Obrigatória\",\n    \"subarea\": {\n        \"id\": {{subarea_id}}\n    }\n}"
+						},
+						"url": {
+							"raw": "{{base_api_url}}/disciplinas",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"disciplinas"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"disciplina_id\", jsonData.id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "2.6. [SETUP] Período Letivo",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"codigo\": \"PL{{$randomInt}}\",\n    \"dataInicio\": \"2024-03-01\",\n    \"dataFim\": \"2024-07-31\"\n}"
+						},
+						"url": {
+							"raw": "{{base_api_url}}/periodos-letivos",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"periodos-letivos"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"periodo_id\", jsonData.id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "2.7. [SETUP] Permissão",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"descricao\": \"ROLE_TESTE_{{$randomInt}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_api_url}}/permissoes",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"permissoes"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"permissao_id\", jsonData.id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "2.8. [SETUP] Tipo Unidade",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"Tipo Unidade Teste TU{{$randomInt}}\",\n    \"tipo\": \"DE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_api_url}}/tipos-unidade",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"tipos-unidade"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"tipo_unidade_id\", jsonData.id);",
+									"pm.environment.set(\"tipo_unidade_nome\", jsonData.nome);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "2.9. [SETUP] Unidade",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"Unidade Teste U{{$randomInt}}\",\n    \"tipo\": \"DE\",\n    \"sigla\": \"U{{$randomInt}}\",\n    \"ativo\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_api_url}}/unidades",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"unidades"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"unidade_id\", jsonData.id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "3. TESTES DOCENTE E SUBAREA (Ajustes da Task)",
+			"item": [
+				{
+					"name": "3.1. POST Docente (Testa UUID, Licenciatura e Sigla Dpto)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nome\": \"Docente Teste {{$randomInt}}\",\n  \"matricula\": \"{{$randomInt}}\",\n  \"tipoVaga\": \"Efetivo\",\n  \"tipoFormacao\": \"Doutorado\",\n  \"licenciatura\": true, \n  \"origemVaga\": \"Concurso\",\n  \"departamento\": \"{{departamento_sigla}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_api_url}}/docentes",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"docentes"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.test(\"Status 200/201: Docente Criado\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});",
+									"pm.test(\"REQUISITO DOCENTE: UUID retornado e válido\", function () {",
+									"    pm.expect(jsonData.uuid).to.be.a('string').and.to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+									"});",
+									"pm.test(\"REQUISITO DOCENTE: Departamento é retornado como Sigla\", function () {",
+									"    pm.expect(jsonData.departamento).to.equal(pm.environment.get(\"departamento_sigla\"));",
+									"});",
+									"pm.test(\"REQUISITO DOCENTE: Licenciatura é BOOLEAN e correto\", function () {",
+									"    pm.expect(jsonData.licenciatura).to.be.true;",
+									"});",
+									"pm.test(\"REQUISITO DOCENTE: Campo 'cargaHorariaSemestral' foi removido\", function () {",
+									"    pm.expect(jsonData).to.not.have.property('cargaHorariaSemestral');",
+									"});",
+									"pm.environment.set(\"docente_id\", jsonData.id);",
+									"pm.environment.set(\"docente_nome\", jsonData.nome);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "3.2. GET Docente Detalhes (Verifica DocenteDetalheDTO)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_api_url}}/docentes/{{docente_id}}",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"docentes",
+								"{{docente_id}}"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.test(\"Status 200: DocenteDetalheDTO structure OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(jsonData).to.have.property('nomeDepartamento').to.equal(pm.environment.get(\"departamento_nome\"));",
+									"    pm.expect(jsonData).to.have.property('subAreas');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "3.3. POST DocenteSubArea (Testa nova PK simples)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"docente\": { \n        \"id\": {{docente_id}}\n    },\n    \"subArea\": {\n        \"id\": {{subarea_id}}\n    },\n    \"percentualAtuacao\": 75.5 \n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_api_url}}/docentes-subareas",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"docentes-subareas"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.test(\"Status 200/201: DocenteSubArea Criado (PK simples)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});",
+									"pm.test(\"REQUISITO SUBAREA: ID retornado (nova PK simples)\", function () {",
+									"    pm.expect(jsonData.id).to.be.a('number');",
+									"});",
+									"pm.environment.set(\"docente_subarea_id\", jsonData.id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "3.4. GET DocenteSubArea por ID (Testa DTO DocenteSubAreaDTO)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_api_url}}/docentes-subareas/{{docente_subarea_id}}",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"docentes-subareas",
+								"{{docente_subarea_id}}"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.test(\"Status 200: DocenteSubArea Detalhe OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"REQUISITO SUBAREA: DTO contém idDocente e nomeDocente\", function () {",
+									"    pm.expect(jsonData.idDocente).to.equal(pm.environment.get(\"docente_id\"));",
+									"    pm.expect(jsonData.nomeDocente).to.equal(pm.environment.get(\"docente_nome\"));",
+									"});",
+									"pm.test(\"REQUISITO SUBAREA: DTO contém nomeSubarea e nomeArea\", function () {",
+									"    pm.expect(jsonData.nomeSubarea).to.equal(pm.environment.get(\"subarea_nome\"));",
+									"    pm.expect(jsonData.nomeArea).to.equal(pm.environment.get(\"area_nome\"));",
+									"});",
+									"pm.test(\"REQUISITO SUBAREA: DTO não contém percentualAtuacao (removido do DTO)\", function () {",
+									"    pm.expect(jsonData).to.not.have.property('percentualAtuacao');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "4. CRUD GERAL DE ENTIDADES BÁSICAS (ADMIN)",
+			"item": [
+				{
+					"name": "4.1. CRUD: Departamentos (/departamentos)",
+					"item": [
+						{
+							"name": "POST - Criar Novo (new_departamento_id_2)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"nome\": \"Departamento 2 Teste D{{$randomInt}}\",\n  \"sigla\": \"D2{{$randomInt}}\"\n}"
+								},
+								"url": {
+									"raw": "{{base_api_url}}/departamentos",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"departamentos"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200/201: Criado\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+											"var jsonData = pm.response.json();",
+											"pm.environment.set(\"new_departamento_id_2\", jsonData.id);",
+											"pm.environment.set(\"new_departamento_sigla_2\", jsonData.sigla);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "GET / ID - Buscar e Validar",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/departamentos/{{new_departamento_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"departamentos",
+										"{{new_departamento_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200: Retornado\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"ID Correto\", function () { pm.expect(pm.response.json().id).to.eql(pm.environment.get(\"new_departamento_id_2\")); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "PUT - Atualizar",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"nome\": \"Departamento 2 Atualizado\",\n  \"sigla\": \"{{new_departamento_sigla_2}}\"\n}"
+								},
+								"url": {
+									"raw": "{{base_api_url}}/departamentos/{{new_departamento_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"departamentos",
+										"{{new_departamento_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200: Atualizado\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Nome Atualizado\", function () { pm.expect(pm.response.json().nome).to.eql(\"Departamento 2 Atualizado\"); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "DELETE - Excluir",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/departamentos/{{new_departamento_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"departamentos",
+										"{{new_departamento_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 204: Deletado\", function () { pm.response.to.have.status(204); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "4.2. CRUD: Áreas de Conhecimento (/areas-conhecimento)",
+					"item": [
+						{
+							"name": "POST - Criar Nova",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"nome\": \"Area 2 Teste A{{$randomInt}}\",\n    \"sigla\": \"A2T{{$randomInt}}\",\n    \"cargaHorariaTotal\": 200\n}"
+								},
+								"url": {
+									"raw": "{{base_api_url}}/areas-conhecimento",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"areas-conhecimento"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200/201: Criada\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+											"pm.environment.set(\"new_area_id_2\", pm.response.json().id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "GET / ID - Buscar e Validar",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/areas-conhecimento/{{new_area_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"areas-conhecimento",
+										"{{new_area_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200: Retornado\", function () { pm.response.to.have.status(200); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "DELETE - Excluir",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/areas-conhecimento/{{new_area_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"areas-conhecimento",
+										"{{new_area_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 204: Deletado\", function () { pm.response.to.have.status(204); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "4.3. CRUD: Cursos (/cursos)",
+					"item": [
+						{
+							"name": "POST - Criar Novo",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"nome\": \"Curso 2 Teste C{{$randomInt}}\",\n    \"sigla\": \"C2T{{$randomInt}}\",\n    \"anoCurriculo\": 2024,\n    \"cargaHorariaTotal\": 4000,\n    \"nivel\": \"Mestrado\"\n}"
+								},
+								"url": {
+									"raw": "{{base_api_url}}/cursos",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"cursos"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200/201: Criado\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+											"pm.environment.set(\"new_curso_id_2\", pm.response.json().id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "GET / ID - Buscar e Validar",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/cursos/{{new_curso_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"cursos",
+										"{{new_curso_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200: Retornado\", function () { pm.response.to.have.status(200); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "DELETE - Excluir",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/cursos/{{new_curso_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"cursos",
+										"{{new_curso_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 204: Deletado\", function () { pm.response.to.have.status(204); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "4.4. CRUD: Períodos Letivos (/periodos-letivos)",
+					"item": [
+						{
+							"name": "POST - Criar Novo",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"codigo\": \"PL2{{$randomInt}}\",\n    \"dataInicio\": \"2025-03-01\",\n    \"dataFim\": \"2025-07-31\"\n}"
+								},
+								"url": {
+									"raw": "{{base_api_url}}/periodos-letivos",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"periodos-letivos"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200/201: Criado\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+											"pm.environment.set(\"new_periodo_id_2\", pm.response.json().id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "GET / ID - Buscar e Validar",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/periodos-letivos/{{new_periodo_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"periodos-letivos",
+										"{{new_periodo_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200: Retornado\", function () { pm.response.to.have.status(200); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "DELETE - Excluir",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/periodos-letivos/{{new_periodo_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"periodos-letivos",
+										"{{new_periodo_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 204: Deletado\", function () { pm.response.to.have.status(204); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "4.5. CRUD: Permissões (/permissoes)",
+					"item": [
+						{
+							"name": "POST - Criar Novo",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"descricao\": \"ROLE_TESTE_2_{{$randomInt}}\"\n}"
+								},
+								"url": {
+									"raw": "{{base_api_url}}/permissoes",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"permissoes"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200/201: Criado\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+											"pm.environment.set(\"new_permissao_id_2\", pm.response.json().id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "GET / ID - Buscar e Validar",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/permissoes/{{new_permissao_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"permissoes",
+										"{{new_permissao_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200: Retornado\", function () { pm.response.to.have.status(200); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "DELETE - Excluir",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/permissoes/{{new_permissao_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"permissoes",
+										"{{new_permissao_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 204: Deletado\", function () { pm.response.to.have.status(204); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "5. CRUD ENTIDADES DEPENDENTES (ENSINO/ADMIN)",
+			"item": [
+				{
+					"name": "5.1. CRUD: Subáreas de Conhecimento (/subareas-conhecimento)",
+					"item": [
+						{
+							"name": "POST - Criar Nova",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"nome\": \"SubArea 2 Teste SA{{$randomInt}}\",\n  \"sigla\": \"SA2{{$randomInt}}\",\n  \"cargaHorariaTotal\": 20,\n  \"area\": {\n    \"id\": {{area_id}}\n  }\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_api_url}}/subareas-conhecimento",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"subareas-conhecimento"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200/201: Criada\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+											"pm.environment.set(\"new_subarea_id_2\", pm.response.json().id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "GET / ID - Buscar e Validar",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/subareas-conhecimento/{{new_subarea_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"subareas-conhecimento",
+										"{{new_subarea_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200: Retornado\", function () { pm.response.to.have.status(200); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "DELETE - Excluir",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/subareas-conhecimento/{{new_subarea_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"subareas-conhecimento",
+										"{{new_subarea_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 204: Deletado\", function () { pm.response.to.have.status(204); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "5.2. CRUD: Disciplinas (/disciplinas)",
+					"item": [
+						{
+							"name": "POST - Criar Nova",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"nome\": \"Disciplina 2 Teste D{{$randomInt}}\",\n    \"codigoDisciplina\": \"D2IS{{$randomInt}}\",\n    \"cargaHoraria\": 90,\n    \"tipoDisciplina\": \"Optativa\",\n    \"subarea\": {\n        \"id\": {{subarea_id}}\n    }\n}"
+								},
+								"url": {
+									"raw": "{{base_api_url}}/disciplinas",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"disciplinas"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200/201: Criada\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+											"pm.environment.set(\"new_disciplina_id_2\", pm.response.json().id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "GET / ID - Buscar e Validar",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/disciplinas/{{new_disciplina_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"disciplinas",
+										"{{new_disciplina_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200: Retornado\", function () { pm.response.to.have.status(200); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "DELETE - Excluir",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/disciplinas/{{new_disciplina_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"disciplinas",
+										"{{new_disciplina_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 204: Deletado\", function () { pm.response.to.have.status(204); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "5.3. CRUD: Ofertas (/ofertas)",
+					"item": [
+						{
+							"name": "POST - Criar Nova (oferta_id)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"disciplina\": {\n        \"id\": {{disciplina_id}}\n    },\n    \"periodoLetivo\": {\n        \"id\": {{periodo_id}}\n    }\n}"
+								},
+								"url": {
+									"raw": "{{base_api_url}}/ofertas",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"ofertas"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200/201: Criada\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+											"pm.environment.set(\"oferta_id\", pm.response.json().id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "GET / ID - Buscar e Validar",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/ofertas/{{oferta_id}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"ofertas",
+										"{{oferta_id}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200: Retornado\", function () { pm.response.to.have.status(200); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "DELETE - Excluir",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/ofertas/{{oferta_id}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"ofertas",
+										"{{oferta_id}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 204: Deletado\", function () { pm.response.to.have.status(204); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "5.4. CRUD: Estruturas Curriculares (/estruturas-curriculares)",
+					"item": [
+						{
+							"name": "POST - Criar Nova",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"curso\": {\n        \"id\": {{curso_id}}\n    },\n    \"ano\": \"2024\",\n    \"codigo\": \"EC{{$randomInt}}\"\n}"
+								},
+								"url": {
+									"raw": "{{base_api_url}}/estruturas-curriculares",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"estruturas-curriculares"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200/201: Criada\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+											"pm.environment.set(\"estrutura_id\", pm.response.json().id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "DELETE - Excluir",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/estruturas-curriculares/{{estrutura_id}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"estruturas-curriculares",
+										"{{estrutura_id}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 204: Deletado\", function () { pm.response.to.have.status(204); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "5.5. CRUD: Unidades (/unidades)",
+					"item": [
+						{
+							"name": "POST - Criar Nova",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"nome\": \"Unidade 2 Teste U{{$randomInt}}\",\n    \"tipo\": \"DE\",\n    \"sigla\": \"U2{{$randomInt}}\",\n    \"ativo\": true\n}"
+								},
+								"url": {
+									"raw": "{{base_api_url}}/unidades",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"unidades"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200/201: Criada\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+											"pm.environment.set(\"new_unidade_id_2\", pm.response.json().id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "GET / ID - Buscar e Validar",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/unidades/{{new_unidade_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"unidades",
+										"{{new_unidade_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200: Retornado\", function () { pm.response.to.have.status(200); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "DELETE - Excluir",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/unidades/{{new_unidade_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"unidades",
+										"{{new_unidade_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 204: Deletado\", function () { pm.response.to.have.status(204); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "5.6. CRUD: Tipos de Unidade (/tipos-unidade)",
+					"item": [
+						{
+							"name": "POST - Criar Novo",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"nome\": \"Tipo Unidade 2 Teste TU{{$randomInt}}\",\n    \"tipo\": \"DE\"\n}"
+								},
+								"url": {
+									"raw": "{{base_api_url}}/tipos-unidade",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"tipos-unidade"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200/201: Criado\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+											"pm.environment.set(\"new_tipo_unidade_id_2\", pm.response.json().id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "GET / ID - Buscar e Validar",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/tipos-unidade/{{new_tipo_unidade_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"tipos-unidade",
+										"{{new_tipo_unidade_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200: Retornado\", function () { pm.response.to.have.status(200); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "DELETE - Excluir",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_api_url}}/tipos-unidade/{{new_tipo_unidade_id_2}}",
+									"host": [
+										"{{base_api_url}}"
+									],
+									"path": [
+										"tipos-unidade",
+										"{{new_tipo_unidade_id_2}}"
+									]
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 204: Deletado\", function () { pm.response.to.have.status(204); });"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "6. CRUD ENTIDADES ASSOCIATIVAS/COMPLEXAS",
+			"item": [
+				{
+					"name": "6.1. CRUD: Distribuicao Aula (/distribuicao-aulas)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"oferta\": {\n        \"id\": {{oferta_id}}\n    },\n    \"docente\": {\n        \"id\": {{docente_id}}\n    },\n    \"cargaHorariaOfertada\": 20\n}"
+						},
+						"url": {
+							"raw": "{{base_api_url}}/distribuicao-aulas",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"distribuicao-aulas"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 200/201: Criado\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.environment.set(\"distribuicao_id\", pm.response.json().id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "6.2. CRUD: Horário Aula (/horarios-aula)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"oferta\": {\n        \"id\": {{oferta_id}}\n    },\n    \"docente\": {\n        \"id\": {{docente_id}}\n    },\n    \"diaSemana\": \"SEGUNDA\",\n    \"horaInicio\": \"14:00\",\n    \"horaFim\": \"16:00\"\n}"
+						},
+						"url": {
+							"raw": "{{base_api_url}}/horarios-aula",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"horarios-aula"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 200/201: Criado\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.environment.set(\"horario_id\", pm.response.json().id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "6.3. CRUD: Unidades-Usuários (/unidades-usuarios)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"unidade\": {\n        \"id\": {{unidade_id}}\n    },\n    \"usuario\": {\n        \"id\": 1\n    },\n    \"ativo\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_api_url}}/unidades-usuarios",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"unidades-usuarios"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 200/201: Criado\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.environment.set(\"unidade_usuario_id\", pm.response.json().id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "6.4. CRUD: Usuários-Unidades-Permissões (/usuarios-unidades-permissoes)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"unidadeUsuario\": {\n        \"id\": {{unidade_usuario_id}}\n    },\n    \"permissao\": {\n        \"id\": {{permissao_id}}\n    },\n    \"ativo\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_api_url}}/usuarios-unidades-permissoes",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"usuarios-unidades-permissoes"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 200/201: Criado\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.environment.set(\"uup_id\", pm.response.json().id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "6.5. DELETE - Limpeza Distribuicao Aula",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_api_url}}/distribuicao-aulas/{{distribuicao_id}}",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"distribuicao-aulas",
+								"{{distribuicao_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6.6. DELETE - Limpeza Horário Aula",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_api_url}}/horarios-aula/{{horario_id}}",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"horarios-aula",
+								"{{horario_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6.7. DELETE - Limpeza UUP",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_api_url}}/usuarios-unidades-permissoes/{{uup_id}}",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"usuarios-unidades-permissoes",
+								"{{uup_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6.8. DELETE - Limpeza Unidade Usuário",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_api_url}}/unidades-usuarios/{{unidade_usuario_id}}",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"unidades-usuarios",
+								"{{unidade_usuario_id}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "7. TESTES DE USUÁRIO (Especiais)",
+			"item": [
+				{
+					"name": "7.1. POST - Criar Novo Usuário (usuario_id)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"Usuario Teste U{{$randomInt}}\",\n    \"matricula\": \"{{$randomInt}}\",\n    \"email\": \"user{{$randomInt}}@teste.com\",\n    \"senha\": \"senha123\",\n    \"ativo\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_api_url}}/usuarios",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"usuarios"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 200/201: Criado\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"usuario_id\", jsonData.id);",
+									"pm.environment.set(\"usuario_matricula\", jsonData.matricula);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "7.2. GET - Buscar por Matrícula (/matricula/{matricula})",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_api_url}}/usuarios/matricula/{{usuario_matricula}}",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"usuarios",
+								"matricula",
+								"{{usuario_matricula}}"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 200: Retornado pela Matrícula\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"Matrícula Correta\", function () { pm.expect(pm.response.json().matricula).to.eql(pm.environment.get(\"usuario_matricula\")); });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "7.3. PATCH - Trocar Status Ativo (toggle-ativo)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_api_url}}/usuarios/{{usuario_id}}/toggle-ativo",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"usuarios",
+								"{{usuario_id}}",
+								"toggle-ativo"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 200: Status alterado\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"Novo status é false\", function () { pm.expect(pm.response.json()).to.be.false; });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "7.4. POST - Adicionar Permissão Global",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_api_url}}/usuarios/{{usuario_id}}/permissoes/{{permissao_id}}",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"usuarios",
+								"{{usuario_id}}",
+								"permissoes",
+								"{{permissao_id}}"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 200: Permissão Adicionada\", function () { pm.response.to.have.status(200); });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "7.5. DELETE - Remover Permissão Global",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_api_url}}/usuarios/{{usuario_id}}/permissoes/{{permissao_id}}",
+							"host": [
+								"{{base_api_url}}"
+							],
+							"path": [
+								"usuarios",
+								"{{usuario_id}}",
+								"permissoes",
+								"{{permissao_id}}"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 204: Permissão Removida\", function () { pm.response.to.have.status(204); });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "auth_url",
+			"value": "http://localhost:8081"
+		},
+		{
+			"key": "base_api_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "auth_realm",
+			"value": "ufsm"
+		},
+		{
+			"key": "auth_client_id",
+			"value": "web"
+		},
+		{
+			"key": "auth_user",
+			"value": "test-admin",
+			"description": "Usuário com a ROLE_ADMIN"
+		},
+		{
+			"key": "auth_pass",
+			"value": "password"
+		},
+		{
+			"key": "access_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "departamento_id",
+			"value": ""
+		},
+		{
+			"key": "departamento_sigla",
+			"value": ""
+		},
+		{
+			"key": "departamento_nome",
+			"value": ""
+		},
+		{
+			"key": "area_id",
+			"value": ""
+		},
+		{
+			"key": "area_nome",
+			"value": ""
+		},
+		{
+			"key": "subarea_id",
+			"value": ""
+		},
+		{
+			"key": "subarea_nome",
+			"value": ""
+		},
+		{
+			"key": "curso_id",
+			"value": ""
+		},
+		{
+			"key": "disciplina_id",
+			"value": ""
+		},
+		{
+			"key": "periodo_id",
+			"value": ""
+		},
+		{
+			"key": "permissao_id",
+			"value": ""
+		},
+		{
+			"key": "unidade_id",
+			"value": ""
+		},
+		{
+			"key": "tipo_unidade_id",
+			"value": ""
+		},
+		{
+			"key": "docente_id",
+			"value": ""
+		},
+		{
+			"key": "docente_nome",
+			"value": ""
+		},
+		{
+			"key": "docente_subarea_id",
+			"value": ""
+		},
+		{
+			"key": "oferta_id",
+			"value": ""
+		},
+		{
+			"key": "distribuicao_id",
+			"value": ""
+		},
+		{
+			"key": "horario_id",
+			"value": ""
+		},
+		{
+			"key": "unidade_usuario_id",
+			"value": ""
+		},
+		{
+			"key": "uup_id",
+			"value": ""
+		},
+		{
+			"key": "usuario_id",
+			"value": ""
+		},
+		{
+			"key": "usuario_matricula",
+			"value": ""
+		}
+	]
+}

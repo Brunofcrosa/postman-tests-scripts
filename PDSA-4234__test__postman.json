@@ -1,0 +1,405 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-4a7b-8c9d-112233445566",
+		"name": "PDSA-4234 Ajustar estrutura para comportar o cadastro de docentes",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Get Auth Token",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if (pm.response.code === 200) {",
+							"    var jsonData = pm.response.json();",
+							"    pm.collectionVariables.set(\"access_token\", jsonData.access_token);",
+							"} else {",
+							"    console.error(\"Auth Error. Check credentials and roles.\");",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/x-www-form-urlencoded"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "client_id",
+							"value": "{{auth_client_id}}"
+						},
+						{
+							"key": "grant_type",
+							"value": "password"
+						},
+						{
+							"key": "username",
+							"value": "{{auth_user}}"
+						},
+						{
+							"key": "password",
+							"value": "{{auth_pass}}"
+						}
+					]
+				},
+				"url": {
+					"raw": "{{auth_url}}/realms/{{auth_realm}}/protocol/openid-connect/token",
+					"host": [
+						"{{auth_url}}"
+					],
+					"path": [
+						"realms",
+						"{{auth_realm}}",
+						"protocol",
+						"openid-connect",
+						"token"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "2. [Pre-Req] Criar Area",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"var jsonData = pm.response.json();",
+							"pm.collectionVariables.set(\"new_area_id\", jsonData.id);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"nome\": \"Area Teste\",\n  \"sigla\": \"AT-{{$randomInt}}\",\n  \"cargaHorariaTotal\": 100\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_api_url}}/areas-conhecimento",
+					"host": [
+						"{{base_api_url}}"
+					],
+					"path": [
+						"areas-conhecimento"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "3. [Pre-Req] Criar SubArea",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"var jsonData = pm.response.json();",
+							"pm.collectionVariables.set(\"new_subarea_id\", jsonData.id);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"nome\": \"SubArea Teste\",\n  \"sigla\": \"SAT-{{$randomInt}}\",\n  \"cargaHorariaTotal\": 10,\n  \"area\": {\n    \"id\": {{new_area_id}}\n  }\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_api_url}}/subareas-conhecimento",
+					"host": [
+						"{{base_api_url}}"
+					],
+					"path": [
+						"subareas-conhecimento"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "4. [Pre-Req] Criar Departamento",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"var jsonData = pm.response.json();",
+							"pm.collectionVariables.set(\"new_departamento_id\", jsonData.id);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"nome\": \"Departamento Teste\",\n  \"sigla\": \"DT-{{$randomInt}}\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_api_url}}/departamentos",
+					"host": [
+						"{{base_api_url}}"
+					],
+					"path": [
+						"departamentos"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "5. Criar Docente",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"var jsonData = pm.response.json();",
+							"pm.collectionVariables.set(\"new_docente_id\", jsonData.id);",
+							"pm.collectionVariables.set(\"new_docente_matricula\", jsonData.matricula);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"nome\": \"Docente Teste\",\n  \"matricula\": \"{{$randomInt}}\",\n  \"cargaHorariaSemestral\": 40,\n  \"tipoVaga\": \"Type\",\n  \"tipoFormacao\": \"Graduação\",\n  \"licenciatura\": \"Sim\",\n  \"origemVaga\": \"Concurso\",\n  \"departamento\": {\n    \"id\": {{new_departamento_id}} \n  }\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_api_url}}/docentes",
+					"host": [
+						"{{base_api_url}}"
+					],
+					"path": [
+						"docentes"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "6. Associar DocenteSubArea",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"id\": {\n    \"docenteId\": {{new_docente_id}},\n    \"subAreaId\": {{new_subarea_id}}\n  },\n  \"docente\": {\n    \"id\": {{new_docente_id}}\n  },\n  \"subArea\": {\n    \"id\": {{new_subarea_id}}\n  },\n  \"percentualAtuacao\": 75.5\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_api_url}}/docentes-subareas",
+					"host": [
+						"{{base_api_url}}"
+					],
+					"path": [
+						"docentes-subareas"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "7. GET - Docente",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"var jsonData = pm.response.json();",
+							"",
+							"pm.test(\"Response includes subAreas list\", function () {",
+							"    pm.expect(jsonData.subAreas).to.be.an('array');",
+							"});",
+							"",
+							"pm.test(\"Associated subArea is present in the list\", function () {",
+							"    var subareaIdAdicionada = parseInt(pm.collectionVariables.get(\"new_subarea_id\"));",
+							"    var subareaEncontrada = jsonData.subAreas.find(s => s.idSubarea === subareaIdAdicionada);",
+							"    pm.expect(subareaEncontrada).to.not.be.undefined;",
+							"    pm.expect(subareaEncontrada.percentual).to.eql(75.5);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_api_url}}/docentes/{{new_docente_id}}",
+					"host": [
+						"{{base_api_url}}"
+					],
+					"path": [
+						"docentes",
+						"{{new_docente_id}}"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "auth_url",
+			"value": "http://localhost:8081"
+		},
+		{
+			"key": "base_api_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "auth_realm",
+			"value": "ufsm"
+		},
+		{
+			"key": "auth_client_id",
+			"value": "web"
+		},
+		{
+			"key": "auth_user",
+			"value": "test-admin"
+		},
+		{
+			"key": "auth_pass",
+			"value": "password"
+		},
+		{
+			"key": "access_token",
+			"value": ""
+		},
+		{
+			"key": "new_docente_id",
+			"value": ""
+		},
+		{
+			"key": "new_departamento_id",
+			"value": ""
+		},
+		{
+			"key": "new_subarea_id",
+			"value": ""
+		},
+		{
+			"key": "new_area_id",
+			"value": ""
+		},
+		{
+			"key": "new_docente_matricula",
+			"value": ""
+		}
+	]
+}
